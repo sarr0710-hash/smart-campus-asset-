@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Asset Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="loginPage" class="page">
+        <div class="login-container">
+            <h1>Smart Campus Asset Tracker</h1>
+            <div class="login-form">
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button onclick="login()">Login</button>
+                <div id="loginError" class="error"></div>
+            </div>
+            <div class="demo-credentials">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>Admin: admin / admin123</p>
+                <p>User: user1 / user123</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainPage" class="page hidden">
+        <nav class="navbar">
+            <h1>Smart Campus Asset Tracker</h1>
+            <div class="nav-user">
+                <span id="currentUser"></span>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div class="sidebar">
+                <button onclick="showDashboard()">Dashboard</button>
+                <button onclick="showAssets()">Assets</button>
+                <button onclick="showMaintenance()">Maintenance</button>
+                <button onclick="showWarranty()">Warranty Alerts</button>
+                <button onclick="showReports()">Reports</button>
+                <div id="adminMenu" class="hidden">
+                    <button onclick="showUsers()">Users</button>
+                    <button onclick="showDepartments()">Departments</button>
+                    <button onclick="showAuditLog()">Audit Log</button>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- Dashboard -->
+                <div id="dashboard" class="section">
+                    <h2>Dashboard</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Total Assets</h3>
+                            <p id="totalAssets">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Value</h3>
+                            <p id="totalValue">$0.00</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Available</h3>
+                            <p id="availableAssets">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Under Maintenance</h3>
+                            <p id="maintenanceAssets">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assets -->
+                <div id="assets" class="section hidden">
+                    <div class="section-header">
+                        <h2>Assets</h2>
+                        <button id="addAssetBtn" class="btn-primary" onclick="showAddAssetForm()">Add Asset</button>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="Search by name, category, or location...">
+                        <button onclick="searchAssets()">Search</button>
+                        <button onclick="loadAllAssets()">Clear</button>
+                    </div>
+                    <div id="assetsTable"></div>
+                </div>
+
+                <!-- Maintenance -->
+                <div id="maintenance" class="section hidden">
+                    <div class="section-header">
+                        <h2>Maintenance Requests</h2>
+                        <button class="btn-primary" onclick="showCreateMaintenanceForm()">Create Request</button>
+                    </div>
+                    <div id="maintenanceTable"></div>
+                </div>
+
+                <!-- Warranty -->
+                <div id="warranty" class="section hidden">
+                    <h2>Warranty Alerts</h2>
+                    <div id="warrantyAlerts"></div>
+                </div>
+
+                <!-- Reports -->
+                <div id="reports" class="section hidden">
+                    <h2>Reports</h2>
+                    <div class="report-selector">
+                        <button onclick="generateReport('category')">By Category</button>
+                        <button onclick="generateReport('location')">By Location</button>
+                        <button onclick="generateReport('status')">By Status</button>
+                        <button onclick="generateReport('department')">By Department</button>
+                    </div>
+                    <div id="reportContent"></div>
+                </div>
+
+                <!-- Users (Admin only) -->
+                <div id="users" class="section hidden">
+                    <h2>Users</h2>
+                    <div id="usersTable"></div>
+                </div>
+
+                <!-- Departments (Admin only) -->
+                <div id="departments" class="section hidden">
+                    <h2>Departments</h2>
+                    <div id="departmentsTable"></div>
+                </div>
+
+                <!-- Audit Log (Admin only) -->
+                <div id="auditLog" class="section hidden">
+                    <h2>Audit Log</h2>
+                    <div id="auditLogTable"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Asset Modal -->
+    <div id="addAssetModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addAssetModal')">&times;</span>
+            <h2>Add Asset</h2>
+            <form id="addAssetForm">
+                <input type="text" id="assetId" placeholder="Asset ID" required>
+                <input type="text" id="assetName" placeholder="Name" required>
+                <input type="text" id="assetCategory" placeholder="Category" required>
+                <input type="date" id="assetPurchaseDate" required>
+                <input type="number" id="assetWarranty" placeholder="Warranty Period (months)" required>
+                <input type="text" id="assetLocation" placeholder="Location" required>
+                <input type="number" id="assetCost" placeholder="Cost" step="0.01" required>
+                <button type="submit">Add Asset</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Maintenance Modal -->
+    <div id="maintenanceModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('maintenanceModal')">&times;</span>
+            <h2>Create Maintenance Request</h2>
+            <form id="maintenanceForm">
+                <select id="maintenanceAssetId" required>
+                    <option value="">Select Asset</option>
+                </select>
+                <textarea id="maintenanceDescription" placeholder="Description" required></textarea>
+                <button type="submit">Create Request</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
